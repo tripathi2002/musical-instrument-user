@@ -6,38 +6,19 @@ import { BehaviorSubject } from 'rxjs';
 })
 export class SharedService {
 
-  userItemsRoute = [
-    {
-      routeLink: 'user/profile',
-      icon: 'fa-regular fa-id-card',
-      label: 'profile',
-      type: 'a'
-    },
-    {
-      routeLink: 'orders/',
-      icon: 'fa-solid fa-truck-fast',
-      label: 'Orders',
-      type: 'a'
-    },
-    {
-      routeLink: 'user/setting',
-      icon: 'fa-solid fa-gears',
-      label: 'settings',
-      type: 'a'
-    },
-    {
-      routeLink: localStorage.getItem('token') ? 'user/logout' : 'user/login',
-      icon: 'fa fa-right-to-bracket',
-      label: localStorage.getItem('token') ? 'Log Out' : 'Log In',
-      type: localStorage.getItem('token') ? 'b' : 'a'
-    },
-  ]
+  userItemsRoute = this.buildUserItemsRoute();
 
   private headerData = new BehaviorSubject<any>(this.userItemsRoute);
   headerData$ = this.headerData.asObservable();
 
   updateHeaderData() {
-    this.headerData.next([
+    this.userItemsRoute = this.buildUserItemsRoute();
+    this.headerData.next(this.userItemsRoute);
+  }
+
+  private buildUserItemsRoute() {
+    const loggedIn = !!localStorage.getItem('token');
+    return [
       {
         routeLink: 'user/profile',
         icon: 'fa-regular fa-id-card',
@@ -57,12 +38,12 @@ export class SharedService {
         type: 'a'
       },
       {
-        routeLink: localStorage.getItem('token') ? 'user/logout' : 'user/login',
+        routeLink: loggedIn ? 'user/logout' : 'user/login',
         icon: 'fa fa-right-to-bracket',
-        label: localStorage.getItem('token') ? 'Log Out' : 'Log In',
-        type: localStorage.getItem('token') ? 'b' : 'a'
-      }
-    ]);
+        label: loggedIn ? 'Log Out' : 'Log In',
+        type: loggedIn ? 'b' : 'a'
+      },
+    ];
   }
 
   constructor() { }
